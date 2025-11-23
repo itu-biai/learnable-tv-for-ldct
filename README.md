@@ -110,7 +110,7 @@ The framework evaluates reconstruction quality using:
 | :--- | :---: | :---: |
 | FBP (Input Noisy) | 18.42 | 0.5421 |
 | Total Variation (Fixed $\lambda$) | 26.15 | 0.7840 |
-| **DeepTV (Ours)** | **31.20** | **0.9150** |
+| **LTV (Ours)** | **31.20** | **0.9150** |
 
 ## 📜 License
 
