@@ -25,6 +25,7 @@ By interpreting the iterative optimization steps of the Primal-Dual Hybrid Gradi
 │   ├── metrics.py         # PSNR & SSIM calculations
 │   └── visualization.py   # Real-time training visualization tools
 ├── train.py               # Main training script with mixed-precision support
+├── LICENSE                # GPL v3.0 license
 ├── requirements.txt       # Project dependencies
 └── README.md              # Project documentation
 ```
