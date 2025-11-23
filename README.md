@@ -27,6 +27,7 @@ By interpreting the iterative optimization steps of the Primal-Dual Hybrid Gradi
 ├── train.py               # Main training script with mixed-precision support
 ├── LICENSE                # GPL v3.0 license
 ├── requirements.txt       # Project dependencies
+├── .gitignore             # Git ignore file
 └── README.md              # Project documentation
 ```
 
