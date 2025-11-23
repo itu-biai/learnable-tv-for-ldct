@@ -20,6 +20,8 @@ By interpreting the iterative optimization steps of the Primal-Dual Hybrid Gradi
 │   ├── lambdanet.py       # Advanced U-Net with Attention & Multiscale heads
 │   └── tv_solver.py       # Differentiable Unrolled TV Solver
 ├── utils/
+│   ├── logger.py          # JSON logging and time formatting utilities
+│   ├── mapping.py         # Logic for mapping network logits to lambda values
 │   ├── metrics.py         # PSNR & SSIM calculations
 │   └── visualization.py   # Real-time training visualization tools
 ├── train.py               # Main training script with mixed-precision support
