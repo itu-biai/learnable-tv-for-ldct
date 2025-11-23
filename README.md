@@ -39,6 +39,7 @@ DeepTV/
 │   ├── metrics.py         # PSNR & SSIM calculations
 │   └── visualization.py   # Plotting tools
 ├── inference.py           # Script for testing on single images
+├── LICENSE                # GPL v3.0 license
 ├── train.py               # Main training script
 ├── requirements.txt       # Dependencies
 ├── .gitignore             # Git ignore file
@@ -113,106 +114,3 @@ If you use this code, please cite our paper:
 Y. T. Basak, M. O. Unal, M. Ertas, I. Yildirim, "Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising", 2025.
 ```
 
-````
-
----
-
-### 2. Dosya: `inference.py` (YENİ - EKSİK OLAN PARÇA)
-*(Bunu ana dizine, `train.py` yanına kaydet. Bu script, paper'daki görselleri üretmeni sağlar.)*
-
-```python
-import torch
-import matplotlib.pyplot as plt
-import numpy as np
-from pathlib import Path
-from configs.config import get_default_config
-from models.lambdanet import build_lambdanet_from_cfg
-from models.tv_solver import TVDenoiseUnrolled
-from dataset.loader import make_loaders
-from utils.visualization import _to_numpy01
-
-def run_inference():
-    # 1. Setup
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    cfg = get_default_config()
-    RUN_DIR = Path("tv_outputs")
-    
-    # Checkpoint path (Check if best model exists)
-    ckpt_path = list(RUN_DIR.rglob("best_joint_by_ssim.pt"))
-    if not ckpt_path:
-        print("⚠️ No checkpoint found in tv_outputs/. Please train the model first.")
-        return
-    ckpt_path = ckpt_path[0]
-    print(f"📦 Loading weights from: {ckpt_path}")
-
-    # 2. Build Model
-    lambdanet = build_lambdanet_from_cfg(cfg).to(device)
-    tv_solver = TVDenoiseUnrolled(
-        T=getattr(cfg.solver, "T", 20),
-        tau=getattr(cfg.solver, "tau", 0.70),
-        sigma_d=getattr(cfg.solver, "sigma_d", 0.70),
-        theta=getattr(cfg.solver, "theta", 1.0),
-        learn_steps=getattr(cfg.solver, "learn_steps", True)
-    ).to(device)
-
-    # 3. Load Weights
-    checkpoint = torch.load(ckpt_path, map_location=device)
-    lambdanet.load_state_dict(checkpoint["lambdanet"])
-    tv_solver.load_state_dict(checkpoint["tv_solver"])
-    lambdanet.eval()
-    tv_solver.eval()
-
-    # 4. Get Data
-    loaders = make_loaders(cfg, RUN_DIR / "_run", seed=42)
-    batch = next(iter(loaders["test"])) # Get a batch from test set
-    
-    y = batch["y"].to(device)
-    x_gt = batch["x_gt"].to(device)
-
-    # 5. Inference
-    with torch.no_grad():
-        from utils.mapping import map_logits_to_lambda_cfg
-        z = lambdanet(y)
-        # Use final lambda max (epoch 100) for inference
-        lam = map_logits_to_lambda_cfg(z, epoch=100, cfg=cfg) 
-        out = tv_solver(y, lam)
-        x_hat = out["x_hat"]
-
-    # 6. Visualize (Like Paper Fig. 2)
-    idx = 0
-    img_noisy = _to_numpy01(y[idx])
-    img_denoised = _to_numpy01(x_hat[idx])
-    img_gt = _to_numpy01(x_gt[idx])
-    img_lam = lam[idx, 0].cpu().numpy()
-
-    plt.figure(figsize=(15, 5))
-    
-    plt.subplot(1, 4, 1)
-    plt.imshow(img_noisy, cmap='gray')
-    plt.title("Noisy Input")
-    plt.axis('off')
-
-    plt.subplot(1, 4, 2)
-    plt.imshow(img_denoised, cmap='gray')
-    plt.title("LTV (Ours)")
-    plt.axis('off')
-
-    plt.subplot(1, 4, 3)
-    plt.imshow(img_gt, cmap='gray')
-    plt.title("Ground Truth")
-    plt.axis('off')
-
-    plt.subplot(1, 4, 4)
-    plt.imshow(img_lam, cmap='viridis')
-    plt.title("Learned λ-Map")
-    plt.axis('off')
-    plt.colorbar(fraction=0.046, pad=0.04)
-
-    save_path = "inference_result.png"
-    plt.savefig(save_path, bbox_inches='tight', dpi=150)
-    print(f"✅ Result saved to {save_path}")
-    plt.show()
-
-if __name__ == "__main__":
-    run_inference()
-````
