@@ -1,8 +1,6 @@
-# 🇬🇧 English Version
+# LTV: Learnable Total Variation for Low-Dose CT Denoising
 
-# DeepTV: Deep Unrolled Total Variation for Low-Dose CT Denoising
-
-**DeepTV** is a state-of-the-art framework for Low-Dose CT (LDCT) image reconstruction. It bridges the gap between traditional model-based optimization (Total Variation) and deep learning (U-Net) using a **Deep Unrolling** methodology.
+**LTV** is a state-of-the-art framework for Low-Dose CT (LDCT) image reconstruction. It bridges the gap between traditional model-based optimization (Total Variation) and deep learning (U-Net) using a **Deep Unrolling** methodology.
 
 By interpreting the iterative optimization steps of the Primal-Dual Hybrid Gradient (PDHG) algorithm as layers of a neural network, DeepTV learns to predict pixel-wise regularization parameters ($\lambda$) and optimization step sizes dynamically.
 
