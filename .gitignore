@@ -1,0 +1,36 @@
+# --- Python Cache & Garbage ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Datasets (Do not upload!) ---
+medicaldata/
+dataset/data/
+*.npz
+*.npy
+*.dcm
+
+# --- Training Outputs & Logs ---
+tv_outputs/
+runs/
+logs/
+*.jsonl
+*.log
+
+# --- Model Weights (Checkpoints) ---
+# These are too large for GitHub (limit is 100MB)
+*.pt
+*.pth
+checkpoints/
+
+# --- IDE & System Files ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.ipynb_checkpoints/
+
+# --- Virtual Environments ---
+venv/
+env/
+.env
