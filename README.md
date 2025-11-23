@@ -1,4 +1,3 @@
-````markdown
 # LTV: Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising
 
 **LTV (Learnable Total Variation)** is a hybrid framework for Low-Dose CT (LDCT) denoising that couples an unrolled optimization solver with a deep learning-based regularization predictor.
