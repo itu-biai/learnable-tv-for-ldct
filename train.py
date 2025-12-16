@@ -28,31 +28,55 @@ from utils.mapping import lambda_stats
 # --- AMP Setup ---
 try:
     from torch.amp import autocast as _autocast_new, GradScaler as _GradScaler_new
+
     _HAS_NEW = True
 except ImportError:
-    _autocast_new = None; _GradScaler_new = None; _HAS_NEW = False
+    _autocast_new = None
+    _GradScaler_new = None
+    _HAS_NEW = False
 try:
     from torch.cuda.amp import autocast as _autocast_old, GradScaler as _GradScaler_old
 except ImportError:
-    _autocast_old = None; _GradScaler_old = None
+    _autocast_old = None
+    _GradScaler_old = None
+
 
 def make_autocast_ctx(enabled):
     if not enabled:
         from contextlib import contextmanager
+
         @contextmanager
-        def _noop(): yield
+        def _noop():
+            yield
+
         return _noop()
     if _HAS_NEW and _autocast_new is not None:
         return _autocast_new(device_type="cuda", dtype=torch.float16, enabled=True)
-    return _autocast_old(enabled=True) if _autocast_old is not None else make_autocast_ctx(False)
+    return (
+        _autocast_old(enabled=True)
+        if _autocast_old is not None
+        else make_autocast_ctx(False)
+    )
+
 
 def make_scaler(enabled):
     if _HAS_NEW and _GradScaler_new is not None:
         return _GradScaler_new(device="cuda", enabled=enabled)
-    return _GradScaler_old(enabled=enabled) if _GradScaler_old is not None else type("Dummy", (), {
-        "scale": lambda self,x: x, "unscale_": lambda self, opt: None,
-        "step": lambda self, opt: opt.step(), "update": lambda self: None
-    })()
+    return (
+        _GradScaler_old(enabled=enabled)
+        if _GradScaler_old is not None
+        else type(
+            "Dummy",
+            (),
+            {
+                "scale": lambda self, x: x,
+                "unscale_": lambda self, opt: None,
+                "step": lambda self, opt: opt.step(),
+                "update": lambda self: None,
+            },
+        )()
+    )
+
 
 def train():
     cfg = get_default_config()
@@ -79,7 +103,7 @@ def train():
         theta=getattr(cfg.solver, "theta", 1.0),
         learn_steps=getattr(cfg.solver, "learn_steps", True),
         sigma_data=getattr(cfg.data, "sigma_data", 0.25),
-        force_fp32=getattr(cfg.solver, "force_fp32", True)
+        force_fp32=getattr(cfg.solver, "force_fp32", True),
     ).to(device)
 
     loss_engine = LossEngine(cfg, lambdanet, tv_solver, device)
@@ -90,7 +114,9 @@ def train():
 
     param_groups = [{"params": lambdanet.parameters(), "lr": base_lr_lambda}]
     if cfg.solver.learn_steps:
-        param_groups.append({"params": tv_solver.learnable_parameters(), "lr": base_lr_tv})
+        param_groups.append(
+            {"params": tv_solver.learnable_parameters(), "lr": base_lr_tv}
+        )
 
     optim = torch.optim.Adam(param_groups, weight_decay=float(cfg.optim.weight_decay))
 
@@ -99,9 +125,16 @@ def train():
 
     # Scheduler
     from torch.optim.lr_scheduler import ReduceLROnPlateau, LinearLR
-    scheduler = ReduceLROnPlateau(optim, mode=cfg.sched.mode, factor=cfg.sched.factor, patience=cfg.sched.patience)
+
+    scheduler = ReduceLROnPlateau(
+        optim, mode=cfg.sched.mode, factor=cfg.sched.factor, patience=cfg.sched.patience
+    )
     warmup_epochs = int(cfg.sched.warmup_epochs)
-    warmup_sched = LinearLR(optim, start_factor=0.1, end_factor=1.0, total_iters=warmup_epochs) if warmup_epochs > 0 else None
+    warmup_sched = (
+        LinearLR(optim, start_factor=0.1, end_factor=1.0, total_iters=warmup_epochs)
+        if warmup_epochs > 0
+        else None
+    )
 
     best_val = {"ssim": -1.0, "epoch": -1}
     no_improve = 0
@@ -159,14 +192,22 @@ def train():
 
         mean_psnr, mean_ssim = np.mean(psnrs), np.mean(ssims)
         print(f"Val | PSNR: {mean_psnr:.2f} | SSIM: {mean_ssim:.4f}")
-        json_log(METRICS_PATH, {"event": "val", "epoch": epoch, "psnr": mean_psnr, "ssim": mean_ssim})
+        json_log(
+            METRICS_PATH,
+            {"event": "val", "epoch": epoch, "psnr": mean_psnr, "ssim": mean_ssim},
+        )
 
         if cfg.eval.save_viz and first_viz:
-            save_val_figure(*first_viz, RUN_DIR / "figs" / f"e{epoch:03d}.png", f"Epoch {epoch}")
+            save_val_figure(
+                *first_viz, RUN_DIR / "figs" / f"e{epoch:03d}.png", f"Epoch {epoch}"
+            )
 
         if mean_ssim > best_val["ssim"]:
             best_val = {"ssim": mean_ssim, "epoch": epoch}
-            torch.save({"lambdanet": lambdanet.state_dict(), "best": best_val}, RUN_DIR / "checkpoints" / "best.pt")
+            torch.save(
+                {"lambdanet": lambdanet.state_dict(), "best": best_val},
+                RUN_DIR / "checkpoints" / "best.pt",
+            )
             print(f"⭐ New Best SSIM: {mean_ssim:.4f}")
             no_improve = 0
         else:
@@ -178,6 +219,7 @@ def train():
         if no_improve >= cfg.optim.early_stop_patience:
             print("Early stopping triggered.")
             break
+
 
 if __name__ == "__main__":
     train()

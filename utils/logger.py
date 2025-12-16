@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 
+
 def json_log(path, rec):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
 
 def format_secs(s):
     s = max(0, int(s))

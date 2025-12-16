@@ -10,13 +10,17 @@ Original file is located at
 import torch
 import torch.nn.functional as F
 
+
 @torch.no_grad()
 def psnr_torch(x, y, data_range=2.0):
     mse = F.mse_loss(x, y)
-    if mse.item() <= 1e-12: return 99.0
-    return float(10.0 * torch.log10((data_range ** 2) / mse).item())
+    if mse.item() <= 1e-12:
+        return 99.0
+    return float(10.0 * torch.log10((data_range**2) / mse).item())
+
 
 @torch.no_grad()
 def ssim_batch_mean(x, y):
     from core.loss import ssim_torch
+
     return float(ssim_torch(x, y).item())

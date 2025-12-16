@@ -3,13 +3,16 @@ from copy import deepcopy
 from types import SimpleNamespace as NS
 from pathlib import Path
 
+
 def _ns(obj):
     return obj if isinstance(obj, NS) else NS(**obj)
+
 
 def _ensure(parent, name, default=None):
     if not hasattr(parent, name) or getattr(parent, name) is None:
         setattr(parent, name, _ns(default or {}))
     return getattr(parent, name)
+
 
 def get_default_config():
     cfg = NS()

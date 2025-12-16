@@ -20,6 +20,7 @@ from dataset.loader import make_loaders
 from utils.visualization import _to_numpy01
 from utils.mapping import map_logits_to_lambda_cfg
 
+
 def run_inference():
     print("🚀 Inference işlemi başlatılıyor...")
 
@@ -37,7 +38,9 @@ def run_inference():
         ckpt_path = potential_paths[0]
         print(f"📦 Bulunan model ağırlıkları: {ckpt_path}")
     else:
-        print("⚠️ UYARI: 'tv_outputs' içinde eğitilmiş model (best_joint_by_ssim.pt) bulunamadı!")
+        print(
+            "⚠️ UYARI: 'tv_outputs' içinde eğitilmiş model (best_joint_by_ssim.pt) bulunamadı!"
+        )
         print("   Lütfen önce 'python train.py' çalıştırın.")
         return
 
@@ -49,7 +52,7 @@ def run_inference():
         tau=getattr(cfg.solver, "tau", 0.70),
         sigma_d=getattr(cfg.solver, "sigma_d", 0.70),
         theta=getattr(cfg.solver, "theta", 1.0),
-        learn_steps=getattr(cfg.solver, "learn_steps", True)
+        learn_steps=getattr(cfg.solver, "learn_steps", True),
     ).to(device)
 
     # 4. Ağırlıkların Yüklenmesi
@@ -76,8 +79,8 @@ def run_inference():
         print("❌ Test loader boş! Lütfen veri setini kontrol edin.")
         return
 
-    y = batch["y"].to(device)      # Noisy image
-    x_gt = batch["x_gt"].to(device) # Ground Truth
+    y = batch["y"].to(device)  # Noisy image
+    x_gt = batch["x_gt"].to(device)  # Ground Truth
 
     # 6. Modelin Çalıştırılması (Inference)
     print("⚡ Denoising işlemi yapılıyor...")
@@ -93,7 +96,7 @@ def run_inference():
         x_hat = out["x_hat"]
 
     # 7. Sonuçların Görselleştirilmesi (Paper Figürleri Gibi)
-    idx = 0 # Batch'teki ilk görüntüyü al
+    idx = 0  # Batch'teki ilk görüntüyü al
 
     # Görüntüleri görselleştirme formatına (numpy, 0-1 aralığı) çevir
     img_noisy = _to_numpy01(y[idx])
@@ -105,31 +108,32 @@ def run_inference():
     plt.figure(figsize=(16, 5))
 
     plt.subplot(1, 4, 1)
-    plt.imshow(img_noisy, cmap='gray')
+    plt.imshow(img_noisy, cmap="gray")
     plt.title("Noisy Input (Low Dose)")
-    plt.axis('off')
+    plt.axis("off")
 
     plt.subplot(1, 4, 2)
-    plt.imshow(img_denoised, cmap='gray')
+    plt.imshow(img_denoised, cmap="gray")
     plt.title("LTV Denoised (Ours)")
-    plt.axis('off')
+    plt.axis("off")
 
     plt.subplot(1, 4, 3)
-    plt.imshow(img_gt, cmap='gray')
+    plt.imshow(img_gt, cmap="gray")
     plt.title("Ground Truth (Full Dose)")
-    plt.axis('off')
+    plt.axis("off")
 
     plt.subplot(1, 4, 4)
     # Lambda haritası renkli (viridis) gösterilir
-    plt.imshow(img_lam, cmap='viridis')
+    plt.imshow(img_lam, cmap="viridis")
     plt.title("Predicted λ-Map")
-    plt.axis('off')
+    plt.axis("off")
     plt.colorbar(fraction=0.046, pad=0.04)
 
     save_path = "inference_result.png"
-    plt.savefig(save_path, bbox_inches='tight', dpi=150)
+    plt.savefig(save_path, bbox_inches="tight", dpi=150)
     print(f"✅ Başarılı! Sonuç kaydedildi: {save_path}")
     plt.show()
+
 
 if __name__ == "__main__":
     run_inference()
