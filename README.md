@@ -1,115 +1,163 @@
-# LTV: Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising
+# Learnable Total Variation (LTV) for Low-Dose CT Denoising
 
-**LTV (Learnable Total Variation)** is a hybrid framework for Low-Dose CT (LDCT) denoising that couples an unrolled optimization solver with a deep learning-based regularization predictor.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Framework](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?logo=PyTorch&logoColor=white)](https://pytorch.org/)
+[![arXiv](https://img.shields.io/badge/arXiv-2511.10500-b31b1b.svg)](https://arxiv.org/abs/2511.10500)
 
 This repository contains the official PyTorch implementation of the paper:
-> **"Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising"**
+**"Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising"** (arXiv:2511.10500).
 
-The framework unrolls the Primal-Dual Hybrid Gradient (PDHG) algorithm into a differentiable network, where a **LambdaNet** (U-Net) predicts pixel-wise regularization parameters ($\lambda$) and the solver learns optimal step sizes ($\tau, \sigma, \theta$) dynamically.
+The project proposes a hybrid framework combining **Deep Learning** (LambdaNet) and **Variational Methods** (Unrolled Chambolle-Pock Solver) to achieve spatially adaptive regularization for medical image denoising.
 
-## 🚀 Key Features
+---
 
-* **Deep Unrolling:** Implements a learnable, differentiable version of the Chambolle-Pock algorithm ($T=20$ iterations).
-* **Spatially Adaptive Regularization:** LambdaNet predicts a local regularization map, applying strong smoothing in flat regions and preserving details near edges.
-* **Learnable Solver:** Step sizes ($\tau, \sigma$) and relaxation ($\theta$) are learned parameters, not fixed hyperparameters.
-* **Advanced Loss Engine:**
-    * **Perceptual Loss (VGG16):** Preserves texture details.
-    * **Structure-Lambda Alignment:** Forces $\lambda$ values to align with anatomical boundaries.
-    * **Lambda Consistency:** Enforces spatial smoothness in the regularization map.
+##  Abstract
 
-## 📂 Directory Structure
+While Total Variation (TV) excels in noise reduction and edge preservation, its reliance on a scalar regularization parameter limits adaptivity. In this study, we present a **Learnable Total Variation (LTV)** framework coupling an unrolled TV solver with a LambdaNet that predicts a per-pixel regularization map ($\lambda$-map).
+
+The proposed framework is trained end-to-end to optimize reconstruction and regularization jointly. Experiments on the DeepLesion dataset using realistic LoDoPaB-CT simulation show consistent gains over classical TV and FBP+U-Net baselines, achieving significantly better PSNR and SSIM scores. LTV provides an interpretable alternative to black-box CNNs for low-dose CT denoising.
+
+##  Project Structure
+
+The project is organized into modular components for data handling, model definition, and training:
 
 ```text
-DeepTV/
-├── configs/
-│   └── config.py          # Centralized hyperparameter configuration
-├── core/
-│   └── loss.py            # Advanced Loss Engine (Perceptual, Edge-Aware)
-├── dataset/
-│   ├── loader.py          # PyTorch Dataset & DataLoader
-│   ├── preprocess.py      # Automated .npz data scanning and splitting
-│   └── transforms.py      # Data normalization (-1 to 1) and augmentation
-├── models/
-│   ├── lambdanet.py       # U-Net for parameter prediction
-│   └── tv_solver.py       # Differentiable Unrolled TV Solver
-├── utils/
-│   ├── logger.py          # JSON logging utilities
-│   ├── mapping.py         # Lambda mapping logic
-│   ├── metrics.py         # PSNR & SSIM calculations
-│   └── visualization.py   # Plotting tools
-├── inference.py           # Script for testing on single images
-├── LICENSE                # GPL v3.0 license
-├── train.py               # Main training script
-├── requirements.txt       # Dependencies
-├── .gitignore             # Git ignore file
-└── README.md              # Project documentation
-````
+ISBI_LTV_Project/
+├── dataset/             # Data loading and preprocessing scripts
+│   ├── dataloader.py    # Custom PyTorch Dataset class
+│   └── preprocess.py    # Metadata generation and sorting
+├── models/              # Neural Network and Solver architectures
+│   ├── lambdanet.py     # U-Net for predicting regularization maps
+│   └── solver.py        # Unrolled Primal-Dual (Chambolle-Pock) Solver
+├── utils/               # Helper tools
+│   ├── config.py        # Configuration and hyperparameters
+│   ├── losses.py        # Composite loss functions (MSE, SSIM, TV-Lambda)
+│   └── visualizer.py    # Plotting and saving result images
+├── train.py             # Main training script
+├── test.py              # Inference and evaluation script
+├── requirements.txt     # Python dependencies
+└── README.md            # Project documentation
 
-## 📊 Benchmark Results
-
-Quantitative results on the test set (DeepLesion with LoDoPaB-style noise simulation):
-
-| Method | PSNR (dB) | SSIM |
-| :--- | :---: | :---: |
-| Noisy Input (Low Dose) | 23.04 ± 2.13 | 0.704 ± 0.075 |
-| Classical TV | 27.99 ± 1.38 | 0.816 ± 0.124 |
-| FBP + U-Net | 26.48 ± 1.39 | 0.784 ± 0.091 |
-| **LTV (Ours)** | **29.36 ± 1.69** | **0.836 ± 0.123** |
-
-## 🛠️ Installation
-
-1.  **Clone the repository:**
-
-    ```bash
-    git clone [https://github.com/yourusername/DeepTV.git](https://github.com/yourusername/DeepTV.git)
-    cd DeepTV
-    ```
-
-2.  **Install dependencies:**
-
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-## 💻 Usage
-
-### 1\. Data Preparation
-
-The model expects `.npz` files containing `noisy` and `gt` (ground truth) arrays.
-
-  * **Note:** Data is normalized to **[-1, 1]** internally during training to match the Tanh activation of the LambdaNet, although the original paper mentions [0, 1] for visualization.
-
-To scan your dataset folder and create split lists:
-
-```bash
-python dataset/preprocess.py
 ```
 
-### 2\. Training
+##  Installation
 
-To start training (results will be saved to `tv_outputs/`):
+1. **Clone the repository:**
+```bash
+git clone [https://github.com/your-username/ISBI_LTV_Project.git](https://github.com/your-username/ISBI_LTV_Project.git)
+cd ISBI_LTV_Project
+
+```
+
+
+2. **Install dependencies:**
+It is recommended to use a virtual environment.
+```bash
+pip install -r requirements.txt
+
+```
+
+
+
+##  Dataset Preparation
+
+The code is designed to work with **Low-Dose CT (LDCT)** data stored in `.npz` format.
+Each `.npz` file must contain the following keys:
+
+* `noisy_clipped_100k`: The noisy input image (normalized).
+* `gt_clipped`: The ground truth (clean) image.
+
+Organize your data directory as follows:
+
+```text
+medicaldata/
+├── train/
+│   ├── patient1_slice1.npz
+│   └── ...
+├── val/
+│   ├── patient2_slice1.npz
+│   └── ...
+└── test/
+    ├── patient3_slice1.npz
+    └── ...
+
+```
+
+*Note: You can configure the root data path in `utils/config.py`.*
+
+##  Usage
+
+### 1. Training
+
+To train the LTV model (LambdaNet + Unrolled Solver) end-to-end:
 
 ```bash
 python train.py
+
 ```
 
-### 3\. Inference / Testing
+* The script automatically generates metadata CSVs in the `results/` folder upon the first run.
+* Hyperparameters (epochs, batch size, learning rates) are defined in `utils/config.py`.
+* Checkpoints are saved to `checkpoints/`.
 
-To test the model on a random sample from the test set and visualize the results:
+### 2. Testing & Inference
+
+To evaluate the best trained model on the test set and generate visualizations:
 
 ```bash
-python inference.py
+python test.py
+
 ```
 
-## 📜 License
+* Calculates **PSNR** and **SSIM** metrics on the test set.
+* Saves visual comparisons (Noisy vs. LTV vs. GT vs. Difference Map) to the `visuals/` directory.
 
-This project is licensed under the **GNU General Public License v3.0**. See the `LICENSE` file for details.
+##  Results
 
-## 🤝 Citation
+### Quantitative Comparison
 
-If you use this code, please cite our paper:
+The proposed LTV method outperforms classical and deep learning baselines in terms of PSNR and SSIM.
 
-```text
-Y. T. Basak, M. O. Unal, M. Ertas, I. Yildirim, "Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising", 2025.
+| Method | PSNR (dB) | SSIM |
+| --- | --- | --- |
+| Noisy Input | 23.04 | 0.704 |
+| Classical TV | 27.99 | 0.816 |
+| FBP+U-Net [3] | 26.48 | 0.784 |
+| LTV (fixed solver) | 29.42 | 0.841 |
+| **LTV (ours)** | **30.15** | **0.854** |
+
+### Qualitative Analysis
+
+The framework produces a 5-panel visualization for qualitative analysis:
+
+1. **Noisy Input:** Low-dose simulation.
+2. **Lambda Map:** Predicted spatial regularization strength (Learned map).
+3. **Output:** Denoised result.
+4. **Ground Truth:** Reference image.
+5. **Difference Map:** Error visualization (), highlighting preserved details versus noise.
+
+## 🖊️ Citation
+
+If you use this code or methods in your research, please cite our arXiv paper:
+
+```bibtex
+@article{basak2025learnable,
+  title={Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising},
+  author={Ba{\c{s}}ak, Yusuf Talha and Unal, Mehmet Ozan and Ertas, Metin and Yildirim, Isa},
+  journal={arXiv preprint arXiv:2511.10500},
+  year={2025},
+}
+
 ```
 
+##  License
+
+This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](https://www.google.com/search?q=LICENSE) file for details.
+
+---
+
+**Contact:** Yusuf Talha Başak - [basaky@itu.edu.tr](mailto:basaky@itu.edu.tr)
+
+```
+
+```
