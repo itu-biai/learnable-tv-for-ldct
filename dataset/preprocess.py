@@ -1,61 +1,65 @@
 import re
-import json
-import random
 import csv
 from pathlib import Path
-from collections import Counter
-import numpy as np
 
+# Regex to extract PatientID and SliceID from filenames
+# Expected format: "000003_01_01_016.png.npz" -> Patient: 000003, Slice: 016
 FILENAME_RE = re.compile(r'^(\d+)_.*_(\d+)\.png\.npz$', flags=re.IGNORECASE)
 
-def extract_patient_id(p):
-    m = FILENAME_RE.search(p.name)
-    return m.group(1) if m else "UNKNOWN"
+def parse_filename(filepath):
+    """Parses PatientID and SliceID from the filename."""
+    fname = filepath.name
+    match = FILENAME_RE.search(fname)
+    if match:
+        patient_id = match.group(1)
+        slice_id = match.group(2)
+        return patient_id, slice_id
+    else:
+        # Fallback
+        return "UNKNOWN", "0"
 
-def extract_slice_id(p):
-    m = FILENAME_RE.search(p.name)
-    return m.group(2) if m else "UNKNOWN"
+def create_sorted_csv(folder_path, output_csv_path, phase_name):
+    """
+    Scans a folder for .npz files, sorts them by Patient->Slice, and saves a CSV.
+    """
+    print(f"🔍 Scanning {phase_name}: {folder_path}")
 
-def _numeric(s):
-    try: return int(s)
-    except: return -1
+    folder_path = Path(folder_path)
+    if not folder_path.exists():
+        print(f"⚠️  WARNING: Folder not found -> {folder_path}")
+        return []
 
-def create_split_list(directory, out_path_prefix, sample_stat_n=0):
-    directory = Path(directory)
-    if not directory.exists(): return []
+    # 1. Find all .npz files recursively
+    files = sorted(list(folder_path.rglob('*.npz')))
 
-    file_paths = sorted(list(directory.rglob('*.npz')))
-    if not file_paths: return []
+    if len(files) == 0:
+        print(f"⚠️  WARNING: No .npz files found in {folder_path}!")
+        return []
 
-    rows = []
-    dup_check = set()
-    per_patient = Counter()
-
-    for fp in file_paths:
-        pid = extract_patient_id(fp)
-        sid = extract_slice_id(fp)
-        key = (pid, sid)
-        dup_check.add(key)
-        per_patient[pid] += 1
-        rows.append({
-            "patient": pid,
-            "slice_id": sid,
-            "filepath": str(fp),
+    # 2. Extract Metadata
+    meta_list = []
+    for f in files:
+        pid, sid = parse_filename(f)
+        meta_list.append({
+            'filepath': str(f),
+            'patient_id': pid,
+            'slice_id': int(sid) # Convert to int for correct sorting
         })
 
-    rows.sort(key=lambda r: (_numeric(r["patient"]), _numeric(r["slice_id"])))
+    # 3. Sort (Crucial for sequential processing if needed later)
+    # Sort by Patient ID first, then Slice ID
+    meta_list.sort(key=lambda x: (x['patient_id'], x['slice_id']))
 
-    out_root = Path(out_path_prefix).parent
-    out_root.mkdir(parents=True, exist_ok=True)
-
-    csv_path = Path(str(out_path_prefix) + ".csv")
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["patient", "slice_id", "filepath"])
+    # 4. Save to CSV
+    output_csv_path = Path(output_csv_path)
+    output_csv_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    with open(output_csv_path, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=['patient_id', 'slice_id', 'filepath'])
         writer.writeheader()
-        writer.writerows(rows)
+        for item in meta_list:
+            writer.writerow(item)
 
-    json_path = Path(str(out_path_prefix) + ".json")
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
-
-    return rows
+    print(f"✅ {phase_name}: {len(meta_list)} files sorted and saved.")
+    print(f"   📄 Output: {output_csv_path}")
+    return meta_list
