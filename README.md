@@ -15,7 +15,7 @@ The project proposes a hybrid framework combining **Deep Learning** (LambdaNet) 
 
 While Total Variation (TV) excels in noise reduction and edge preservation, its reliance on a scalar regularization parameter limits adaptivity. In this study, we present a **Learnable Total Variation (LTV)** framework coupling an unrolled TV solver with a LambdaNet that predicts a per-pixel regularization map ($\lambda$-map).
 
-The proposed framework is trained end-to-end to optimize reconstruction and regularization jointly. Experiments on the DeepLesion dataset using realistic LoDoPaB-CT simulation show consistent gains over classical TV and FBP+U-Net baselines, achieving significantly better PSNR and SSIM scores. LTV provides an interpretable alternative to black-box CNNs for low-dose CT denoising.
+The proposed framework is trained end-to-end to optimize reconstruction and regularization jointly, yielding spatially adaptive smoothing. Experiments on the DeepLesion dataset using realistic LoDoPaB-CT simulation show consistent gains over classical TV and FBP+U-Net baselines, achieving significantly better PSNR and SSIM scores. LTV provides an interpretable alternative to black-box CNNs for low-dose CT denoising.
 
 ##  Project Structure
 
@@ -134,7 +134,7 @@ The framework produces a 5-panel visualization for qualitative analysis:
 2. **Lambda Map:** Predicted spatial regularization strength (Learned map).
 3. **Output:** Denoised result.
 4. **Ground Truth:** Reference image.
-5. **Difference Map:** Error visualization (), highlighting preserved details versus noise.
+5. **Difference Map:** Error visualization (∣GT−Output∣), highlighting preserved details versus noise.
 
 ## 🖊️ Citation
 
@@ -146,13 +146,14 @@ If you use this code or methods in your research, please cite our arXiv paper:
   author={Ba{\c{s}}ak, Yusuf Talha and Unal, Mehmet Ozan and Ertas, Metin and Yildirim, Isa},
   journal={arXiv preprint arXiv:2511.10500},
   year={2025},
+  url={[https://arxiv.org/abs/2511.10500](https://arxiv.org/abs/2511.10500)}
 }
 
 ```
 
 ##  License
 
-This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](https://www.google.com/search?q=LICENSE) file for details.
+This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](https://github.com/itu-biai/learnable_tv_for_ldct/blob/main/LICENSE) file for details.
 
 ---
 
