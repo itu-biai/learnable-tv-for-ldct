@@ -157,5 +157,5 @@ This project is licensed under the **GNU General Public License v3.0**. See the 
 
 ---
 
-**Contact:** Yusuf Talha Başak - [basaky@itu.edu.tr](mailto:basaky@itu.edu.tr)
+**Contact:** Yusuf Talha Başak - [basaky21@itu.edu.tr](mailto:basaky21@itu.edu.tr)
 
