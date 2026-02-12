@@ -1,6 +1,6 @@
 # Learnable Total Variation (LTV) for Low-Dose CT Denoising
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](LICENSE)
 [![Framework](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?logo=PyTorch&logoColor=white)](https://pytorch.org/)
 [![arXiv](https://img.shields.io/badge/arXiv-2511.10500-b31b1b.svg)](https://arxiv.org/abs/2511.10500)
 
@@ -151,9 +151,17 @@ If you use this code or methods in your research, please cite our arXiv paper:
 
 ```
 
-##  License
+## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](https://github.com/itu-biai/learnable_tv_for_ldct/blob/main/LICENSE) file for details.
+This project is licensed under the **Creative Commons Attribution–NonCommercial 4.0 International License (CC BY-NC 4.0)**.
+
+You are free to use, share, and adapt this software for **non-commercial research and educational purposes**, provided that appropriate attribution is given to the authors and the source.
+
+**Commercial use is strictly prohibited without prior written permission from the authors.** The authors retain all commercial rights.
+
+See the [LICENSE](LICENSE) file for the full license text.
+
+License details: https://creativecommons.org/licenses/by-nc/4.0/
 
 ---
 
