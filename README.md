@@ -2,10 +2,15 @@
 
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](LICENSE)
 [![Framework](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?logo=PyTorch&logoColor=white)](https://pytorch.org/)
+[![ISBI 2026](https://img.shields.io/badge/IEEE%20ISBI-2026-00629B.svg)](https://doi.org/10.1109/ISBI61048.2026.11515960)
+[![DOI](https://img.shields.io/badge/DOI-10.1109%2FISBI61048.2026.11515960-blue.svg)](https://doi.org/10.1109/ISBI61048.2026.11515960)
 [![arXiv](https://img.shields.io/badge/arXiv-2511.10500-b31b1b.svg)](https://arxiv.org/abs/2511.10500)
 
 This repository contains the official PyTorch implementation of the paper:
-**"Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising"** (arXiv:2511.10500).
+**"Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising"**, published at the **2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI)**.
+
+- 📄 IEEE Xplore: [10.1109/ISBI61048.2026.11515960](https://doi.org/10.1109/ISBI61048.2026.11515960)
+- 📝 arXiv (accepted version): [2511.10500](https://arxiv.org/abs/2511.10500)
 
 The project proposes a hybrid framework combining **Deep Learning** (LambdaNet) and **Variational Methods** (Unrolled Chambolle-Pock Solver) to achieve spatially adaptive regularization for medical image denoising.
 
@@ -22,7 +27,7 @@ The proposed framework is trained end-to-end to optimize reconstruction and regu
 The project is organized into modular components for data handling, model definition, and training:
 
 ```text
-ISBI_LTV_Project/
+learnable-tv-for-ldct/
 ├── dataset/             # Data loading and preprocessing scripts
 │   ├── dataloader.py    # Custom PyTorch Dataset class
 │   └── preprocess.py    # Metadata generation and sorting
@@ -44,8 +49,8 @@ ISBI_LTV_Project/
 
 1. **Clone the repository:**
 ```bash
-git clone [https://github.com/your-username/ISBI_LTV_Project.git](https://github.com/your-username/ISBI_LTV_Project.git)
-cd ISBI_LTV_Project
+git clone https://github.com/itu-biai/learnable-tv-for-ldct.git
+cd learnable-tv-for-ldct
 
 ```
 
@@ -138,17 +143,16 @@ The framework produces a 5-panel visualization for qualitative analysis:
 
 ## 🖊️ Citation
 
-If you use this code or methods in your research, please cite our arXiv paper:
+If you use this code or methods in your research, please cite our ISBI 2026 paper:
 
 ```bibtex
-@article{basak2025learnable,
-  title={Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising},
-  author={Ba{\c{s}}ak, Yusuf Talha and Unal, Mehmet Ozan and Ertas, Metin and Yildirim, Isa},
-  journal={arXiv preprint arXiv:2511.10500},
-  year={2025},
-  url={[https://arxiv.org/abs/2511.10500](https://arxiv.org/abs/2511.10500)}
+@inproceedings{basak2026learnable,
+  title     = {Learnable Total Variation with Lambda Mapping for Low-Dose CT Denoising},
+  author    = {Ba{\c{s}}ak, Yusuf Talha and Unal, Mehmet Ozan and Ertas, Metin and Yildirim, Isa},
+  booktitle = {2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI)},
+  year      = {2026},
+  doi       = {10.1109/ISBI61048.2026.11515960}
 }
-
 ```
 
 ## 📄 License
