@@ -27,7 +27,7 @@ The proposed framework is trained end-to-end to optimize reconstruction and regu
 The project is organized into modular components for data handling, model definition, and training:
 
 ```text
-learnable_tv_for_ldct/
+learnable-tv-for-ldct/
 ├── dataset/             # Data loading and preprocessing scripts
 │   ├── dataloader.py    # Custom PyTorch Dataset class
 │   └── preprocess.py    # Metadata generation and sorting
@@ -49,8 +49,8 @@ learnable_tv_for_ldct/
 
 1. **Clone the repository:**
 ```bash
-git clone https://github.com/itu-biai/learnable_tv_for_ldct.git
-cd learnable_tv_for_ldct
+git clone https://github.com/itu-biai/learnable-tv-for-ldct.git
+cd learnable-tv-for-ldct
 
 ```
 
